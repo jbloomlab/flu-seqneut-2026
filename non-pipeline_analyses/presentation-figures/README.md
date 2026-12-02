@@ -15,8 +15,13 @@ snakemake -j1
 ```
 
 It reads the pipeline's chart HTMLs under `../../results/`, so the main pipeline must
-have been run first. Those charts are not tracked in this repository,
-and neither are the figures built here: they are large and regenerable.
+have been run first. Those charts are not tracked in this repository, and neither are the
+figures built here: they are large and regenerable.
+
+The pipeline's docs index links these figures, and the rule that builds it takes them as
+inputs that no rule produces, so a pipeline run without them fails at that rule naming
+the ones it cannot find. Renaming one, or adding another, means editing the block that
+lists them in the top-level [Snakefile](../../Snakefile).
 
 ## The figures
 

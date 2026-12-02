@@ -1,0 +1,24 @@
+# Configuration for the presentation versions of the pipeline's titer charts.
+
+# how much larger than the pipeline's chart each one is drawn, in every dimension
+scale: 1.3
+
+# The mutation whose strains the highlight checkbox marks, matched against the mutations
+# listed in the haplotype each strain is labeled with (e.g. `D.3.1.1:G155E`).
+highlight_mutation: G155E
+
+# The one serum cohort the charts are drawn over, in place of the cohort selection the
+# pipeline's charts offer. `All` is the cohort the pipeline pools every serum into.
+cohort: All
+
+# The sera the example-sera figure shows, picked by hand as examples of the two ways a
+# serum behaves against the strains carrying the highlighted mutation: the first drops
+# sharply against them, the second does not.
+example_sera:
+  sera:
+    - flu-seqneut-2026-VIDRL-020_pre-vax
+    - flu-seqneut-2026-VIDRL-007_post-vax
+  # How solidly the serum lines are drawn until they are hovered over. It is higher than
+  # in the pipeline's charts, because only a few lines overlap once the chart is cut down
+  # to these sera, but low enough that hovering one picks it out from the others.
+  line_opacity: 0.5

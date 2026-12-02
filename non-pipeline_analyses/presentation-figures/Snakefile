@@ -1,0 +1,56 @@
+"""Build presentation versions of the pipeline's interactive titer charts.
+
+The charts are rewritten from the HTML the pipeline already wrote rather than re-plotted,
+so they need nothing the `seqneut-pipeline` environment does not already have. Rules
+therefore declare no `conda:` environment and this workflow just runs in that one.
+"""
+
+
+configfile: "config.yml"
+
+
+TITER_PLOTS = "../../results/titer_plots"
+
+# The pipeline chart each presentation figure is built from, and whether the figure is cut
+# down to the example sera chosen by `config["example_sera"]`. Figures are named for what
+# they show.
+FIGURES = {
+    "H1N1_median_interquartile_range": {
+        "chart": f"{TITER_PLOTS}/human_H1N1_recent_interquartile_range_subclade.html",
+        "example_sera": False,
+    },
+    "H1N1_individual_sera": {
+        "chart": f"{TITER_PLOTS}/human_H1N1_recent_individual_sera_subclade.html",
+        "example_sera": False,
+    },
+    "H1N1_individual_sera_G155E_extremes": {
+        "chart": f"{TITER_PLOTS}/human_H1N1_recent_individual_sera_subclade.html",
+        "example_sera": True,
+    },
+}
+
+
+rule all:
+    input:
+        expand("results/{figure}.html", figure=FIGURES),
+
+
+rule presentation_chart:
+    """Rewrite one pipeline chart into its presentation version."""
+    input:
+        chart_html=lambda wc: FIGURES[wc.figure]["chart"],
+    output:
+        chart_html="results/{figure}.html",
+    log:
+        "logs/{figure}.log",
+    params:
+        scale=config["scale"],
+        highlight_mutation=config["highlight_mutation"],
+        cohort=config["cohort"],
+        # the sera and how to draw them for the figures cut down to example sera, and
+        # `None` for the figures drawn over every serum
+        example_sera=lambda wc: (
+            config["example_sera"] if FIGURES[wc.figure]["example_sera"] else None
+        ),
+    script:
+        "scripts/presentation_chart.py"

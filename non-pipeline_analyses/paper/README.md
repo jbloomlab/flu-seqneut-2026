@@ -56,6 +56,59 @@ summaries the main pipeline already writes. Each is written as LaTeX, which the 
 somewhere that wants the formatting inline. They are named and numbered exactly as the
 figures are.
 
+## Final submission to the journal
+[final_submission/](final_submission) holds the files uploaded to the journal for the
+accepted version, in the form it wanted them: one flattened LaTeX source, the figures
+named by number, and the supplementary files. It is a frozen, hand-assembled snapshot
+rather than part of the workflow. [Snakefile](Snakefile) does not build it and nothing
+else here reads from it, so rebuilding it is a deliberate act, done only if the accepted
+manuscript itself changes. Like the `*_original_submission.tex` files, it is a record of
+what was sent.
+
+It holds:
+- `manuscript.tex`, the whole manuscript in one file: preamble, title block, abstract,
+  prose, the table, the figure floats, and the bibliography. Two `filecontents` blocks
+  carry the bibliography -- `references.bib`, the database, and the `.bbl`, the reference
+  list already formatted from it. LaTeX reads the embedded `.bbl` directly, so the
+  references typeset with no bibliography tool at all; where `biber` does run it reads the
+  embedded `.bib` and rewrites the `.bbl` identically, so editing a reference still works
+  the normal way. Carrying the formatted list rather than only the database is what
+  ScholarOne's LaTeX guide asks for, since its converter is the part most likely to
+  stumble over a separate `.bib`. The file needs no other `.tex`, `.sty`, `.bib` or `.bbl`
+  beside it, and every package it loads is a stock CTAN one, so there are no style files
+  to ship either. Where the manuscript used `xurl`, which is recent enough to be missing
+  from some installations, that package's few settings are written out in the preamble
+  instead and the dependency dropped; the typeset result is byte-identical either way.
+- `Figure_1.pdf` through `Figure_9.pdf`, copied byte-for-byte from [./figures/](figures).
+  They sit beside `manuscript.tex`, which declares no `\graphicspath`: the same guide asks
+  that an image be named with no leading dot or slash, and from this directory `graphicx`
+  finds them with no help.
+- `Supplementary_File_1.csv` through `Supplementary_File_3.csv`, copied byte-for-byte
+  from `../../results/final_titer_data/`, in the order the body numbers them.
+- `manuscript.pdf`, the typeset result, kept as the record of what that source produces.
+
+It compiles from its own contents with either engine:
+
+    latexmk -xelatex -interaction=nonstopmode -halt-on-error manuscript.tex
+    latexmk -pdf     -interaction=nonstopmode -halt-on-error manuscript.tex
+
+XeLaTeX reproduces the accepted manuscript exactly: its extracted text is byte-identical
+to what [manuscript/](manuscript) typesets. pdfLaTeX is supported so the source also
+builds where only that engine is available; it sets the text in the Type 1 Palatino,
+Helvetica and Courier that the TeX Gyre faces are clones of, so a line can break in a
+different place. The text is the same to the character with one exception: the `⨉` in
+"148 ⨉ 355" is set as `×`, because the Type 1 fonts have no N-ary times glyph.
+
+### Why figure numbers appear in this one directory
+Writing a figure's number out is a bug everywhere else here, as [CLAUDE.md](CLAUDE.md)
+explains. This directory is the exception, because the journal requires figure files named
+by number: the names answer its requirement, not this repository's. The numbers were read
+from the `\newlabel` entries in the compiled `manuscript/preprint.aux`, so they are the
+numbers LaTeX itself assigned from where the floats fell, not numbers chosen by hand. The
+sources in [manuscript/](manuscript) are untouched and still carry no figure number
+anywhere; only the `\includegraphics` keys in the flattened copy were rewritten. If a
+float ever moves, these names have to be re-derived from the aux file rather than assumed.
+
 ## Building
 Building the figures and tables needs the `seqneut-pipeline` conda environment used by
 the main pipeline (see the top-level [README.md](../../README.md)). The structure figures
